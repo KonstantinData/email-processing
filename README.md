@@ -115,7 +115,7 @@ python -m src.main confirm-delete --uids "123,124" --token "DELETE_APPROVED"
 
 ## GitHub Actions
 
-- `process-mails.yml`: regulaere Verarbeitung (manuell + alle 30 Minuten).
+- `process-mails.yml` startet nur manuell. Der automatische Zeitplan ist vorerst deaktiviert.
 - `confirm-delete.yml`: manuelle, bestaetigte Loeschung per `workflow_dispatch`.
 
 ## Tests
