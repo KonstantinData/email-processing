@@ -1,0 +1,53 @@
+name: confirm-delete
+
+on:
+  workflow_dispatch:
+    inputs:
+      uids:
+        description: "Kommagetrennte UID-Liste aus pending_delete.json"
+        required: true
+      confirmation:
+        description: "Zum Freigeben exakt I_CONFIRM_DELETE eingeben"
+        required: true
+
+jobs:
+  confirm-delete:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    env:
+      IMAP_HOST: ${{ secrets.IMAP_HOST }}
+      IMAP_PORT: ${{ secrets.IMAP_PORT }}
+      IMAP_USERNAME: ${{ secrets.IMAP_USERNAME }}
+      IMAP_PASSWORD: ${{ secrets.IMAP_PASSWORD }}
+      IMAP_FOLDER: ${{ secrets.IMAP_FOLDER }}
+      IMAP_USE_SSL: ${{ secrets.IMAP_USE_SSL }}
+      NO_DELETE: "false"
+      DELETE_CONFIRMATION_TOKEN: ${{ secrets.DELETE_CONFIRMATION_TOKEN }}
+    steps:
+      - name: Validate confirmation phrase
+        run: |
+          if [ "${{ github.event.inputs.confirmation }}" != "I_CONFIRM_DELETE" ]; then
+            echo "Ungültige Freigabephrase"
+            exit 1
+          fi
+
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - name: Execute confirmed delete
+        run: >
+          python -m src.main confirm-delete
+          --uids "${{ github.event.inputs.uids }}"
+          --token "${{ secrets.DELETE_CONFIRMATION_TOKEN }}"
+

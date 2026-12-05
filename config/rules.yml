@@ -1,0 +1,45 @@
+defaults:
+  action: keep
+  reason: "Keine Regel getroffen."
+  mark_seen: false
+  mark_flagged: false
+  target_folder: null
+  delete_candidate: false
+
+rules:
+  - name: "Rechnungen"
+    when:
+      subject_contains:
+        - "rechnung"
+        - "invoice"
+      has_attachments: true
+    then:
+      action: move
+      target_folder: "INBOX/02_Finanzen/Rechnungen"
+      mark_seen: true
+      reason: "Rechnung erkannt und in den Finanzordner verschoben."
+
+  - name: "Automatische Newsletter"
+    when:
+      subject_contains:
+        - "newsletter"
+        - "digest"
+      body_contains:
+        - "unsubscribe"
+    then:
+      action: move
+      target_folder: "INBOX/90_Newsletter"
+      reason: "Newsletter erkannt und in Sammelordner verschoben."
+
+  - name: "Potenzieller Spam"
+    when:
+      subject_contains:
+        - "lottery"
+        - "free money"
+        - "urgent transfer"
+    then:
+      action: queue_delete
+      mark_flagged: true
+      delete_candidate: true
+      reason: "Potenzieller Spam zur manuellen Loeschfreigabe vorgemerkt."
+

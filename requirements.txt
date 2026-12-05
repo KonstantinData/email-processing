@@ -1,0 +1,4 @@
+imap-tools>=1.7.0
+keyring>=24.0.0
+PyYAML>=6.0
+openai
